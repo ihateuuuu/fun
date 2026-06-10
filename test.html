@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How Well Do You Know Me?</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Georgia, serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#c9b18a;
+    overflow:hidden;
+}
+
+.leaf{
+    position:fixed;
+    top:-10vh;
+    font-size:20px;
+    animation:fall linear infinite;
+    z-index:0;
+}
+
+@keyframes fall{
+    0%{transform:translateY(-10vh) rotate(0deg);}
+    100%{transform:translateY(110vh) rotate(360deg);}
+}
+
+.paper{
+    width:100%;
+    max-width:750px;
+    background:#efe1b0;
+    border:4px solid #9f7d52;
+    border-radius:15px;
+    padding:35px;
+    position:relative;
+    z-index:2;
+}
+
+h1{
+    text-align:center;
+    color:#5a3d1e;
+    margin-bottom:20px;
+}
+
+.progress-container{
+    width:100%;
+    height:22px;
+    background:#d8c29d;
+    border-radius:999px;
+    overflow:hidden;
+    border:2px solid #9f7d52;
+}
+
+.progress-bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#ffb6c1,#ffd166);
+    transition:.4s;
+}
+
+.progress-text{
+    text-align:center;
+    margin:10px 0 20px;
+    color:#5a3d1e;
+}
+
+#questionNumber{
+    font-weight:bold;
+    margin-bottom:6px;
+    color:#6b4423;
+}
+
+#question{
+    font-size:1.3rem;
+    margin-bottom:15px;
+    color:#3d2712;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:bold;
+    color:#5a3d1e;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:2px solid #9f7d52;
+    border-radius:8px;
+}
+
+button{
+    width:100%;
+    margin-top:12px;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:#7a5532;
+    color:white;
+    cursor:pointer;
+}
+
+button:disabled{
+    opacity:0.6;
+}
+
+#finalSlide{
+    display:none;
+    text-align:center;
+}
+
+.small-love{
+    position:absolute;
+    bottom:15px;
+    right:20px;
+    font-size:.8rem;
+    color:#6d4c2e;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" autoplay loop>
+<source src="https://cdn.pixabay.com/download/audio/2022/10/16/audio_12b6b7f6f3.mp3">
+</audio>
+
+<div class="paper">
+
+<div id="quiz">
+
+    <h1>How Well Do You Know Me?</h1>
+
+    <div class="progress-container">
+        <div id="progressBar" class="progress-bar"></div>
+    </div>
+
+    <div id="progressText"></div>
+
+    <div id="questionNumber">Step 1</div>
+    <div id="question">What is your name?</div>
+
+    <label id="labelHint">Your Name:</label>
+    <input id="answer" type="text" placeholder="Enter your name..." autocomplete="off">
+
+    <button id="btn" onclick="handleNext()">Start Quiz</button>
+
+</div>
+
+<div id="finalSlide">
+    <h2>Thank you for answering my questions.</h2>
+    <p id="savingText" style="margin-top:15px;">Saving your responses...</p>
+    <div class="small-love">lub u ❤️</div>
+</div>
+
+</div>
+
+<!-- FIREBASE INTEGRATION -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, addDoc, collection } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBIZapJmgp3z05rdZVywULw1juPPjudv4g",
+  authDomain: "hateu-3e4f3.firebaseapp.com",
+  projectId: "hateu-3e4f3",
+  storageBucket: "hateu-3e4f3.firebasestorage.app",
+  messagingSenderId: "121345202946",
+  appId: "1:121345202946:web:93c8c8e1b1322cc9a4c01b",
+  measurementId: "G-2Y0RZN57XQ"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.saveAllAnswers = async function(userName, allAnswers){
+    try {
+        await addDoc(collection(db, "quiz_submissions"), {
+            name: userName,
+            responses: allAnswers,
+            timestamp: new Date().toLocaleString()
+        });
+        document.getElementById("savingText").innerText = "Answers saved successfully!";
+    } catch (e) {
+        console.error("Firebase Error: ", e);
+        document.getElementById("savingText").innerText = "Error saving. Check console.";
+    }
+};
+</script>
+
+<script>
+/* leaf animation */
+function leaf(){
+    const l=document.createElement("div");
+    l.className="leaf";
+    l.innerHTML="🍂";
+    l.style.left=Math.random()*100+"vw";
+    l.style.animationDuration=(5+Math.random()*5)+"s";
+    document.body.appendChild(l);
+    setTimeout(()=>l.remove(),10000);
+}
+setInterval(leaf,300);
+
+/* UPDATED QUESTIONS LIST */
+const questions=[
+"What is my favourite color?",
+"What is my favourite season?",
+"What is my DOB?",
+"If I were an animal, what would I be?",
+"If I could travel anywhere, where would I go?",
+"What do I value most in a friend?",
+"What do I like to do on weekends?",
+"What is my favorite flavor of ice cream?",
+"Do I prefer coffee or tea?",
+"Do I believe in aliens?",
+"What’s my hidden talent?",
+"What is something I hope my future kids never find out about me?",
+"What did I want to be when I grew up?",
+"If I had to share a lottery prize with one other family member, who would I choose?",
+"Which of my personality traits do you admire the most?",
+"What scared me when I was a kid?",
+"What is my favourite game?",
+"What do I like to do when I'm bored except for sleeping?",
+"Why do you tease me?",
+"What was my favorite subject in school?",
+"What’s the craziest thing I’ve ever done?",
+"What size shoe do I wear?",
+"Do I think money can buy happiness?",
+"What is my favorite sport to play?",
+"Do I like organized tours or wandering around?",
+"What do I think it means to be a good friend?",
+"What’s something I consider unforgivable?",
+"What do I think is the worst quality a person can have?"
+];
+
+let i = -1; 
+let userName = "";
+let userAnswers = {};
+
+function handleNext() {
+    const val = document.getElementById("answer").value.trim();
+    if(!val) return;
+
+    if (i === -1) {
+        userName = val;
+        i = 0;
+        document.getElementById("btn").innerText = "Next";
+        document.getElementById("labelHint").innerText = "Your Answer:";
+        loadQuestion();
+    } else {
+        userAnswers[questions[i]] = val;
+        i++;
+        
+        if (i >= questions.length) {
+            finish();
+        } else {
+            loadQuestion();
+        }
+    }
+}
+
+function loadQuestion() {
+    document.getElementById("questionNumber").innerText = "Question " + (i + 1);
+    document.getElementById("question").innerText = questions[i];
+    document.getElementById("progressText").innerText = (i + 1) + "/" + questions.length;
+    document.getElementById("progressBar").style.width = ((i) / questions.length) * 100 + "%";
+    document.getElementById("answer").value = "";
+    document.getElementById("answer").focus();
+}
+
+function finish() {
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("finalSlide").style.display = "block";
+    document.getElementById("progressBar").style.width = "100%";
+    
+    if(window.saveAllAnswers) {
+        window.saveAllAnswers(userName, userAnswers);
+    }
+}
+
+document.getElementById("answer").addEventListener("keydown",(e)=>{
+    if(e.key==="Enter") handleNext();
+});
+</script>
+
+</body>
+</html>
